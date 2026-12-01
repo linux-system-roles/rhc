@@ -12,6 +12,7 @@
     - name: Import test data
       include_vars:
         file: "{{ lsr_rhc_test_data_file }}"
+        name: __lsr_rhc_test_data
 
     - name: Get facts for external test data
       setup:
@@ -20,6 +21,14 @@
           - "!min"
           - distribution
           - distribution_major_version
+
+    # the test data uses variables defined with ansible_facts["distribution_major_version"]
+    # and other facts - the run_role_with_clear_facts.yml removes these and argument
+    # validation fails - have to define this with set_fact so the variable references
+    # are resolved immediately
+    - name: Set lsr_rhc_test_data as a fact so that the ansible_facts are resolved now
+      set_fact:
+        lsr_rhc_test_data: "{{ __lsr_rhc_test_data.lsr_rhc_test_data }}"
 
 - name: Set local lsr_rhc_test_data
   include_vars:

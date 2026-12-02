@@ -13,6 +13,9 @@
       vars:
         __rhc_repo_ca_cert_default: "{{ __rhc_ca_test_dir.path }}/default.pem"
         __rhc_rhsm_ca_cert_path: "{{ __rhc_ca_test_dir.path }}/rhsm/ca/rhsm.pem"
+        # Fetch directly from the localhost mock Satellite so an ambient
+        # https_proxy cannot tunnel the request and reject it with 403.
+        __rhc_repo_ca_use_proxy: false
       block:
         - name: Check unset certificate inputs
           ansible.builtin.include_role:
@@ -140,13 +143,20 @@
             dest: "{{ __rhc_ca_test_dir.path }}/server.py"
             mode: "0644"
 
+        # The async watchdog SIGKILLs the whole server process group when the
+        # timeout expires: slow test machines need more than 300 seconds
+        # between starting the server and the cleanup that stops it, and an
+        # early kill makes the fetches fail with connection refused and the
+        # stop wait fail with "Timeout exceeded". The default timeout keeps
+        # the server alive for the whole test; override
+        # __rhc_test_mock_server_timeout to change it.
         - name: Start mock Satellite HTTPS server
           ansible.builtin.command:
             argv:
               - "{{ ansible_facts.python.executable }}"
               - "{{ __rhc_ca_test_dir.path }}/server.py"
               - "{{ __rhc_ca_test_dir.path }}"
-          async: 300
+          async: "{{ __rhc_test_mock_server_timeout | default(3600) }}"
           poll: 0
           changed_when: true
           register: __rhc_ca_test_server_job

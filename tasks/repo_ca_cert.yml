@@ -76,6 +76,7 @@
         mode: "0644"
         force: true
         validate_certs: false
+        use_proxy: "{{ __rhc_repo_ca_use_proxy | default(omit) }}"
       when: fetch_cert_from_satellite
       register: __rhc_repo_ca_cert_fetch_result
 

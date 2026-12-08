@@ -1,6 +1,14 @@
 Changelog
 =========
 
+[1.10.1] - 2026-12-08
+--------------------
+
+### Other Changes
+
+- test: define lsr_rhc_test_data with set_fact (#337)
+- test: do not use proxy for localhost fake satellite (#338)
+
 [1.10.0] - 2026-11-23
 --------------------
 
